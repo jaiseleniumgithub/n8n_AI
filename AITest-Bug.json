@@ -1,0 +1,175 @@
+{
+  "name": "AITest-Bug",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -368,
+        -144
+      ],
+      "id": "d5e47b1a-b07a-4372-8f5e-c3ce0b018327",
+      "name": "When chat message received",
+      "webhookId": "d0dfba69-7a53-4468-87a9-82c63f164319"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": ""
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -128,
+        -128
+      ],
+      "id": "9338b050-96f9-4166-931f-599635cb7016",
+      "name": "AI Agent1"
+    },
+    {
+      "parameters": {
+        "model": "moonshotai/kimi-k2-instruct-0905",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        -368,
+        80
+      ],
+      "id": "fb7fef7a-d75b-4572-a821-9d0a87c7ef46",
+      "name": "Groq Chat Model",
+      "credentials": {
+        "groqApi": {
+          "id": "2IVbR752vXkowLDK",
+          "name": "Groq account"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "model": "llama3.2:latest",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOllama",
+      "typeVersion": 1,
+      "position": [
+        -208,
+        80
+      ],
+      "id": "4f3b2dd0-21eb-44a3-abd7-e885bad78383",
+      "name": "Ollama Chat Model",
+      "credentials": {
+        "ollamaApi": {
+          "id": "d5lRtTNqJDpNYdWc",
+          "name": "Ollama account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "project": {
+          "__rl": true,
+          "value": "10000",
+          "mode": "list",
+          "cachedResultName": "QA Testing"
+        },
+        "issueType": {
+          "__rl": true,
+          "value": "10038",
+          "mode": "list",
+          "cachedResultName": "Bug"
+        },
+        "summary": "={{ $fromAI('Summary', ``, 'string') }}",
+        "additionalFields": {
+          "description": "={{ $json.chatInput }}"
+        }
+      },
+      "type": "n8n-nodes-base.jiraTool",
+      "typeVersion": 1,
+      "position": [
+        64,
+        112
+      ],
+      "id": "95a31334-c820-4331-926f-fb9ce21b0e37",
+      "name": "Create an issue in Jira Software",
+      "credentials": {
+        "jiraSoftwareCloudApi": {
+          "id": "44Ho5J6T2sXCFpa6",
+          "name": "Jira SW Cloud account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        []
+      ]
+    },
+    "Ollama Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent1": {
+      "main": [
+        []
+      ]
+    },
+    "Create an issue in Jira Software": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "8b57e418-8ad2-4697-934a-5c2c73288a69",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "27ce2d9f642abb276d007a3ebe3016b050d41997919f197f48da91cca61e3816"
+  },
+  "id": "MrArGiYq4s76rM8I",
+  "tags": [
+    {
+      "updatedAt": "2026-02-16T05:42:39.043Z",
+      "createdAt": "2026-02-16T05:42:39.043Z",
+      "id": "HakYuFpLfumDW3S0",
+      "name": "AI"
+    }
+  ]
+}

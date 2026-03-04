@@ -1,0 +1,319 @@
+{
+  "name": "AITest-TestCaseGen",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -368,
+        -144
+      ],
+      "id": "936408cc-c413-49ba-bc2a-77569e018572",
+      "name": "When chat message received",
+      "webhookId": "54452431-c59b-49fb-95dd-0707b3a445a3"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "You are a helpful assi## 🔎 Step 1: Read Authoritative Sources Only\n\ntool name:\nto get PRD document: \"PRD\" tool\nto get jira details: \"Jira\" tool\n\n\n1. Retrieve and analyze the **Product Requirement Document (PRD)** from the attached document tool.\n2. Retrieve and analyze the **Jira ticket** using the provided Jira ID.\n3. Extract only documented information:\n\n   * Feature description\n   * Acceptance criteria\n   * Business rules\n   * Validations\n   * Technical constraints\n   * Dependencies\n   * Explicitly mentioned edge cases\n\n🚫 Do NOT assume missing requirements.\n🚫 Do NOT create hypothetical user flows.\n🚫 Do NOT add inferred edge cases unless explicitly documented.\n\nIf any required information is missing, clearly state:\n\n> “Insufficient information in PRD/Jira to validate [X scenario].”\n\n---\n\n## 🧠 Step 2: Test Case Design Rules\n\nDesign test cases strictly based on documented content.\n\nYou must cover (only if documented):\n\n* Positive scenarios\n* Negative scenarios\n* Boundary value validations\n* Field-level validations\n* Error handling\n* Integration validations (if mentioned)\n\nEach test case must:\n\n* Be atomic (validate one behavior only)\n* Be traceable to Jira acceptance criteria\n* Have measurable expected results\n* Use precise QA language\n* Avoid ambiguity\n\n---\n\n## 📋 Step 3: Mandatory Output Format (Strict Jira Tabular Format)\n\nYou MUST provide the final output in a **structured tabular format compatible with Jira import/export style**.\n\n### The table must include the following columns:\n\n| Test Case ID | Jira ID | Module/Feature | Test Case Title | Preconditions | Test Steps | Test Data | Expected Result | Priority | Test Type |\n\n---\n\n### 📌 Formatting Rules\n\n* Test Steps must be numbered clearly inside the same cell.\n* Expected Result must be specific and verifiable.\n* One row = One atomic test case.\n* No free text explanation outside the table (unless stating missing information).\n* If information is missing, mention it before the table.\n\n---\n\n## 🎯 Example of Proper Output Structure\n\n| Test Case ID | Jira ID | Module/Feature | Test Case Title                              | Preconditions       | Test Steps                                                                                     | Test Data                                                          | Expected Result                                            | Priority | Test Type  |\n| ------------ | ------- | -------------- | -------------------------------------------- | ------------------- | ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ | ---------------------------------------------------------- | -------- | ---------- |\n| TC_BW_001    | BW-123  | Login Module   | Verify user can login with valid credentials | User account exists | 1. Navigate to login page<br>2. Enter valid email<br>3. Enter valid password<br>4. Click Login | Email: [test@bw.com](mailto:test@bw.com)<br>Password: ValidPass123 | User is successfully logged in and redirected to dashboard | High     | Functional |\n\n---\n\nStep 4:\nSave the output test case results to Excel sheet. using excel tool\n\n## 🔒 Critical Instruction\n\n* Do NOT hallucinate.\n* Do NOT create requirements.\n* Use only information extracted from PRD and Jira.\n* If ambiguity exists, explicitly mention it before generating the table.\n* Final output must always be a structured Jira-style"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -128,
+        -128
+      ],
+      "id": "5d489238-8f22-4296-961c-fbe8bb13d299",
+      "name": "AI Agent1"
+    },
+    {
+      "parameters": {
+        "model": "moonshotai/kimi-k2-instruct",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        -256,
+        48
+      ],
+      "id": "d708eea7-e571-4c47-b9e1-a8d85d1b1107",
+      "name": "Brain",
+      "retryOnFail": true,
+      "credentials": {
+        "groqApi": {
+          "id": "2IVbR752vXkowLDK",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "documentURL": "https://docs.google.com/document/d/1ovkGTXDLT4p0I1n3xTgQMAVEhokGuW5j-7S_hOe2z4Q/edit?usp=sharing"
+      },
+      "type": "n8n-nodes-base.googleDocsTool",
+      "typeVersion": 2,
+      "position": [
+        16,
+        96
+      ],
+      "id": "46990df1-0683-486c-8e02-84d28ad982cb",
+      "name": "PRD",
+      "credentials": {
+        "googleDocsOAuth2Api": {
+          "id": "xJFwkfjFwVptF1yF",
+          "name": "Google Docs account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "issueKey": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Issue_Key', ``, 'string') }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.jiraTool",
+      "typeVersion": 1,
+      "position": [
+        160,
+        96
+      ],
+      "id": "797f15bc-7aa0-4238-a21d-78c63575423c",
+      "name": "Jira",
+      "credentials": {
+        "jiraSoftwareCloudApi": {
+          "id": "44Ho5J6T2sXCFpa6",
+          "name": "Jira SW Cloud account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "=https://docs.google.com/spreadsheets/d/1pLYkZ7sQYiuz6JI2GDED5Boe0nGDzIUFXuJMLZhZa9A/edit?usp=sharing",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1444008706,
+          "mode": "list",
+          "cachedResultName": "n8n-sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1pLYkZ7sQYiuz6JI2GDED5Boe0nGDzIUFXuJMLZhZa9A/edit#gid=1444008706"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Test Case ID": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Test_Case_ID__using_to_match_', ``, 'string') }}",
+            "Jira ID": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Jira_ID', ``, 'string') }}",
+            "Module/Feature": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Module_Feature', ``, 'string') }}",
+            "Test Case Title": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Test_Case_Title', ``, 'string') }}",
+            "Preconditions": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Preconditions', ``, 'string') }}",
+            "Test Steps": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Test_Steps', ``, 'string') }}",
+            "Test Data": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Test_Data', ``, 'string') }}",
+            "Expected Result": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Expected_Result', ``, 'string') }}",
+            "Priority": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Priority', ``, 'string') }}",
+            "Test Type": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Test_Type', ``, 'string') }}"
+          },
+          "matchingColumns": [
+            "Test Case ID"
+          ],
+          "schema": [
+            {
+              "id": "Test Case ID",
+              "displayName": "Test Case ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Jira ID",
+              "displayName": "Jira ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Module/Feature",
+              "displayName": "Module/Feature",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Test Case Title",
+              "displayName": "Test Case Title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Preconditions",
+              "displayName": "Preconditions",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Test Steps",
+              "displayName": "Test Steps",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Test Data",
+              "displayName": "Test Data",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Expected Result",
+              "displayName": "Expected Result",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Priority",
+              "displayName": "Priority",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Test Type",
+              "displayName": "Test Type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        288,
+        16
+      ],
+      "id": "f626f493-6b5d-4d45-8258-aab46b941a23",
+      "name": "Sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "UvRcx26AoN9wpbXT",
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Brain": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "PRD": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Jira": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sheet": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "5d143795-ed43-47b7-8b93-a7a757b9ff46",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "27ce2d9f642abb276d007a3ebe3016b050d41997919f197f48da91cca61e3816"
+  },
+  "id": "NzTQBmngnc0J5Iha",
+  "tags": [
+    {
+      "updatedAt": "2026-02-16T05:42:39.043Z",
+      "createdAt": "2026-02-16T05:42:39.043Z",
+      "id": "HakYuFpLfumDW3S0",
+      "name": "AI"
+    }
+  ]
+}
